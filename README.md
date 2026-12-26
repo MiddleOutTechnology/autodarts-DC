@@ -6,6 +6,10 @@ It reads throws from the Autodarts Board Manager on your own network. When you p
 
 This is an unofficial project, not affiliated with Autodarts or DartConnect. Try it in a practice match first, and check with your league and DartConnect before using it for official matches.
 
+> **501 only for now.** Cricket isn't supported and hasn't been tested.
+
+**New here? Follow the [step-by-step how-to](HOWTO.md).**
+
 ## Install
 
 1. Download this repository (**Code > Download ZIP**) and unzip it somewhere permanent.
@@ -32,7 +36,7 @@ If DartConnect doesn't show the expected result, auto scoring pauses and the pan
 
 - Pause auto scoring before warm-up throws. With a match open, they count as real turns.
 - Keep only one DartConnect tab open with the extension. Each open tab enters the same throws.
-- Only straight-in, double-out X01 is supported. Cricket is not.
+- Only straight-in, double-out 501 is supported. Pause auto scoring for Cricket or any other game.
 - A turn already in the board when the page loads is skipped.
 - It depends on DartConnect's current page layout, so a DartConnect update can break it.
 
