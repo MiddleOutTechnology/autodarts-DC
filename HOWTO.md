@@ -1,6 +1,6 @@
 # How to score DartConnect with Autodarts
 
-> **501 only for now.** Cricket isn't supported and hasn't been tested. Click **Pause** in the panel before playing Cricket or any other game, and score it in DartConnect as usual.
+> **Works with 501 and Cricket.** Cricket is new, so try it in a practice game first. Click **Pause** in the panel before playing any other game.
 
 Setup takes a few minutes, and you only do it once. After that you just throw, pull your darts, and DartConnect keeps up.
 
@@ -28,7 +28,7 @@ You need:
 ## Play a match
 
 1. Click **Pause** in the panel while you warm up. Otherwise your practice throws count.
-2. Start a straight-in, double-out 501 match in DartConnect.
+2. Start a match in DartConnect: Cricket, or straight-in, double-out 501.
 3. Make sure the board is empty, then click **Resume**.
 4. Throw. Each dart shows in the panel as it lands.
 
@@ -43,6 +43,12 @@ You need:
 **Checkout:** enter it in DartConnect yourself *before* you pull your darts.
 
 **A dart shows wrong in the panel:** enter the right score in DartConnect yourself *before* you pull your darts. The extension sees the turn is already in and skips it.
+
+## Cricket
+
+Cricket works the same way: throw, then pull your darts. The panel counts marks instead of points, and darts that don't count are left out.
+
+Use the layout with **D** and **T** buttons beside each number. Don't switch to Standard Scoring.
 
 ## If something isn't right
 

@@ -1,7 +1,10 @@
 // Floating panel on the DartConnect page. It enters each 501
-// turn when the darts are pulled, unless paused.
+// or Cricket turn when the darts are pulled, unless paused.
 (() => {
-  const { TurnTracker, total, x01 } = globalThis.AD2DC;
+  const { TurnTracker, total, x01, cricket } = globalThis.AD2DC;
+  const GAMES = { x01, cricket };
+  const readPage = () => x01.read() ?? cricket.read();
+  const planTurn = (turn, page) => GAMES[page.game].plan(turn, page);
   const POLL_MS = 400;
   const tracker = new TurnTracker();
   const history = [];
@@ -78,10 +81,19 @@
     bar.addEventListener("lostpointercapture", () => bar.removeEventListener("pointermove", move), { once: true });
   });
 
+  // Points in 501, marks in Cricket.
+  function tally(darts) {
+    const points = total(darts);
+    if (points === null) return "?";
+    if (readPage()?.game !== "cricket") return String(points);
+    const m = cricket.marks(darts);
+    return m === 1 ? "1 mark" : m + " marks";
+  }
+
   function render() {
     const cells = shadow.querySelectorAll(".darts span");
     cells.forEach((c, i) => { c.textContent = tracker.darts[i]?.label ?? "–"; });
-    $(".total").textContent = total(tracker.darts) ?? "?";
+    $(".total").textContent = tally(tracker.darts);
     $("ol").replaceChildren(...history.map((t) => {
       const li = document.createElement("li"), left = document.createElement("span"), right = document.createElement("strong");
       left.textContent = t.darts.map((d) => d.label).join("  ");
@@ -91,13 +103,11 @@
         w.textContent = "Check: " + t.notes.join(", ");
         left.append(w);
       }
-      right.textContent = t.total ?? "?";
+      right.textContent = t.shown;
       li.append(left, right);
       return li;
     }));
   }
-
-  const LABEL = { score: (t) => "Submit " + t.total, bust: () => "Bust", miss: () => "Miss" };
 
   function renderAuto() {
     $(".auto").textContent = auto ? "Auto scoring is on. Pause" : "Auto scoring is paused. Resume";
@@ -107,7 +117,7 @@
 
   function renderPending() {
     const box = $(".next"), go = $(".go");
-    const page = x01.read();
+    const page = readPage();
     // Entered, or DartConnect moved to another player, round or leg.
     if (pending && !busy && !pending.keep && page && page.turn !== pending.turn) pending = null;
 
@@ -115,7 +125,7 @@
     live = null;
     if (!pending && !busy && page && tracker.darts.length && page.turn === startedOn) {
       const t = { darts: tracker.darts, total: total(tracker.darts), notes: tracker.gap ? ["connection dropped"] : [], turn: page.turn };
-      if (x01.plan(t, page).act === "bust") live = t;
+      if (planTurn(t, page).act === "bust") live = t;
     }
 
     const t = pending ?? live;
@@ -130,32 +140,30 @@
       go.hidden = true;
       $(".next p").textContent = t.message;
     } else {
-      const p = page ? x01.plan(t, page) : { act: null, why: "Open the X01 keypad to enter this turn." };
+      const p = page ? planTurn(t, page) : { act: null, why: "Open the 501 or Cricket scoring screen to enter this turn." };
       go.hidden = !p.act;
-      if (p.act) go.textContent = LABEL[p.act](t);
-      $(".next p").textContent = !p.act ? p.why
-        : p.act === "bust" ? `${page.name}: bust, stays on ${page.left}`
-        : `${page.name}: ${page.left} to ${p.after}`;
+      if (p.act) go.textContent = p.label;
+      $(".next p").textContent = p.act ? p.detail : p.why;
     }
   }
 
   async function enter(job) {
     if (busy) return;
-    const page = x01.read();
-    const p = page && page.turn === job.turn ? x01.plan(job, page) : null;
+    const page = readPage();
+    const p = page && page.turn === job.turn ? planTurn(job, page) : null;
     if (!p?.act) return renderPending();
     busy = true;
     pending = job;
     renderPending();
     let r;
     try {
-      r = p.act === "score" ? await x01.submit(job.total, job.turn) : await x01.noScore(p.act, job.turn);
+      r = await GAMES[page.game].enter(job, p);
     } catch {
       r = { ok: false, entered: true, why: "something went wrong" };
     }
     if (r.ok) pending = null;
     else {
-      const what = p.act === "score" ? job.total : "the " + p.act;
+      const what = p.act !== "score" ? "the " + p.act : p.darts ? p.darts.map((d) => d.label).join(", ") : job.total;
       auto = false; // never keep scoring on top of a result that wasn't confirmed
       renderAuto();
       job.keep = true;
@@ -182,14 +190,15 @@
     if (r?.ok) {
       const wasEmpty = tracker.darts.length === 0;
       const done = tracker.update(r.state);
-      if (wasEmpty && tracker.darts.length) startedOn = seen ? x01.read()?.turn ?? null : null;
+      if (wasEmpty && tracker.darts.length) startedOn = seen ? readPage()?.turn ?? null : null;
       seen = true;
       if (done) {
+        done.shown = tally(done.darts);
         history.unshift(done);
         history.length = Math.min(history.length, 5);
         // If DartConnect moved on since the first dart, this turn was already
         // entered by hand. Offering it again would score the next player.
-        const now = x01.read()?.turn ?? null;
+        const now = readPage()?.turn ?? null;
         if (!busy && !pending?.keep) pending = now && now === startedOn ? { ...done, turn: now } : null;
         if (auto && !busy && pending && !pending.keep) enter(pending);
       }

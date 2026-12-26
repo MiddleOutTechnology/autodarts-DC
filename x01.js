@@ -19,6 +19,7 @@
     const left = text($("hdr-score-" + cur[0]));
     if (!/^\d+$/.test(left)) return null;
     return {
+      game: "x01",
       player: cur[0],
       name: text($("hdr-name-" + cur[0])),
       left: Number(left), // already reduced by the typed score while typing
@@ -133,5 +134,18 @@
     return settle(start, start.left - total);
   }
 
-  root.AD2DC = Object.assign(root.AD2DC || {}, { x01: { read, plan, submit, noScore } });
+  // Same shape as the Cricket module, so the panel can treat them alike.
+  function planFor(turn, page) {
+    const p = plan(turn, page);
+    if (p.act === "score") return { ...p, label: "Submit " + turn.total, detail: `${page.name}: ${page.left} to ${p.after}` };
+    if (p.act === "bust") return { ...p, label: "Bust", detail: `${page.name}: bust, stays on ${page.left}` };
+    if (p.act === "miss") return { ...p, label: "Miss", detail: `${page.name}: no score, stays on ${page.left}` };
+    return p;
+  }
+  const enter = (job, p) => (p.act === "score" ? submit(job.total, job.turn) : noScore(p.act, job.turn));
+
+  root.AD2DC = Object.assign(root.AD2DC || {}, {
+    page: { $, text, wait, visible, press, covered },
+    x01: { read, plan: planFor, enter },
+  });
 })(globalThis);

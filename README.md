@@ -1,12 +1,12 @@
 # Autodarts to DartConnect
 
-A Chrome extension that enters your Autodarts throws into DartConnect's 501 scorer.
+A Chrome extension that enters your Autodarts throws into DartConnect for 501 and Cricket.
 
-It reads throws from the Autodarts Board Manager on your own network. When you pull your darts, it types the turn total into DartConnect, checks it, and presses ENTER.
+It reads throws from the Autodarts Board Manager on your own network. When you pull your darts, it enters the turn in DartConnect, checks it, and presses ENTER.
 
 This is an unofficial project, not affiliated with Autodarts or DartConnect. Try it in a practice match first, and check with your league and DartConnect before using it for official matches.
 
-> **501 only for now.** Cricket isn't supported and hasn't been tested.
+> **Cricket is new.** 501 has had more testing. Try Cricket in a practice game first.
 
 **New here? Follow the [step-by-step how-to](HOWTO.md).**
 
@@ -24,7 +24,8 @@ If Autodarts runs on the same computer, the default address, `http://127.0.0.1:3
 
 | Turn | What happens |
 | --- | --- |
-| Score | Entered when you pull your darts |
+| 501 score | Entered when you pull your darts |
+| Cricket marks | Each counting dart is entered when you pull your darts. Darts that don't count are left out |
 | Bust | Entered when you pull your darts, or straight away with the **Bust** button |
 | No score | Presses MISS when you pull your darts |
 | Checkout | Left for you to enter in DartConnect |
@@ -36,7 +37,8 @@ If DartConnect doesn't show the expected result, auto scoring pauses and the pan
 
 - Pause auto scoring before warm-up throws. With a match open, they count as real turns.
 - Keep only one DartConnect tab open with the extension. Each open tab enters the same throws.
-- Only straight-in, double-out 501 is supported. Pause auto scoring for Cricket or any other game.
+- 501 must be straight-in, double-out. In Cricket, stay on the layout with D and T buttons beside each number, not Standard Scoring.
+- Pause auto scoring for any other game.
 - A turn already in the board when the page loads is skipped.
 - It depends on DartConnect's current page layout, so a DartConnect update can break it.
 
@@ -49,5 +51,6 @@ The extension talks only to your Board Manager and the open DartConnect page. **
 - `background.js`: reads the Board Manager (`GET /api/state`)
 - `turns.js`: turns board readings into darts and turns
 - `x01.js`: reads and presses DartConnect's 501 keypad
+- `cricket.js`: reads and presses DartConnect's Cricket buttons
 - `panel.js`: the on-page panel and auto scoring
 - `popup.html`, `popup.js`: the address setting

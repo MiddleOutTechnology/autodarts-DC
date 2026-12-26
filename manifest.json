@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Autodarts to DartConnect",
-  "version": "0.4.1",
-  "description": "Shows Autodarts throws on the DartConnect page and enters 501 turns automatically when the darts are pulled.",
+  "version": "0.5.0",
+  "description": "Shows Autodarts throws on the DartConnect page and enters 501 and Cricket turns automatically when the darts are pulled.",
   "minimum_chrome_version": "116",
   "permissions": [
     "storage"
@@ -28,6 +28,7 @@
       "js": [
         "turns.js",
         "x01.js",
+        "cricket.js",
         "panel.js"
       ],
       "run_at": "document_idle"
