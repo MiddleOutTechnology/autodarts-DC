@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Autodarts to DartConnect",
+  "version": "0.4.1",
+  "description": "Shows Autodarts throws on the DartConnect page and enters 501 turns automatically when the darts are pulled.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1/*"
+  ],
+  "optional_host_permissions": [
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Autodarts to DartConnect"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://app.dartconnect.com/*"
+      ],
+      "js": [
+        "turns.js",
+        "x01.js",
+        "panel.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
